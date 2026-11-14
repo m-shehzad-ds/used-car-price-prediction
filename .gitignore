@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dataset files (not committed, see data/README.md)
+data/*.csv
+data/*.xlsx
