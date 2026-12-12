@@ -32,12 +32,12 @@ Python, Pandas, NumPy, Matplotlib, Seaborn, Scikit-learn, Streamlit, Joblib, Jup
 
 ## Dataset
 
-- **Source:** public CarDekho-derived used-car listings, hosted on GitHub by the YBI Foundation: <https://github.com/ybifoundation/Dataset> (file `Car Price.csv`). It has the same 4,340 listings as the CarDekho "Vehicle dataset" by Nehal Birla on Kaggle, which is shared under the Open Database License (ODbL). Please credit those sources if you reuse the data.
+- **Source:** public CarDekho-derived used-car listings, hosted on GitHub by the YBI Foundation: https://github.com/ybifoundation/Dataset (file `Car Price.csv`). It has the same 4,340 listings as the CarDekho "Vehicle dataset" by Nehal Birla on Kaggle, which is shared under the Open Database License (ODbL). Please credit those sources if you reuse the data.
 - **Not stored in this repository:** the raw CSV is not committed. `python train.py` downloads it into `data/` automatically.
 - **Size:** 4,340 rows; 3,575 remain after cleaning (763 duplicates and 2 impossible records removed, no missing values).
 - **Columns:** Brand, Model, Year, Selling_Price (INR), KM_Driven, Fuel, Seller_Type, Transmission, Owner.
-- **Limitations:** the dataset has **no engine-capacity column**, so that feature is not used. It is a snapshot ending in 2020. Fuel types CNG, LPG and Electric have very few rows.
-- **Synthetic fallback:** if the download fails, `train.py` creates a synthetic dataset (`data/used_cars_synthetic.csv`), prints a warning, and the app shows a warning banner. Synthetic results are never real-world findings. The results below come from the **real** data.
+- **Limitations:** the dataset has no engine-capacity column, so that feature is not used. It is a snapshot ending in 2020. Fuel types CNG, LPG and Electric have very few rows.
+- **Synthetic fallback:** if the download fails, `train.py` creates a synthetic dataset (`data/used_cars_synthetic.csv`), prints a warning, and the app shows a warning banner. Synthetic results are never real-world findings. The results below come from the real data.
 
 ## Project Architecture
 
@@ -67,7 +67,7 @@ used-car-price-prediction/
 └── screenshots/
 ```
 
-Pipeline: `raw columns → add_features → one-hot encode + scale → regressor`, wrapped so the model learns **log(price)** and returns rupees (prices are right-skewed).
+Pipeline: raw columns → `add_features` → one-hot encode + scale → regressor, wrapped so the model learns log(price) and returns rupees (prices are right-skewed).
 
 ## Installation
 
@@ -115,31 +115,40 @@ jupyter notebook notebooks/used_car_price_prediction.ipynb
 
 ## Model Evaluation Results
 
-Test set = 715 unseen cars. Errors are in INR. The best model is chosen by the lowest 5-fold cross-validated RMSE on the **training** set, so the test set is never used to pick the winner.
+Test set = 715 unseen cars. Errors are in INR. The best model is chosen by the lowest 5-fold cross-validated RMSE on the training set, so the test set is never used to pick the winner.
 
 | Model | MAE | MSE | RMSE | R² | CV RMSE |
 |---|---|---|---|---|---|
 | Linear Regression | 108,949 | 80,886,737,225 | 284,406 | 0.746 | 220,319 |
-| Random Forest | 122,164 | 107,579,638,920 | 327,993 | 0.662 | 251,439 |
-| Gradient Boosting | 119,892 | 108,482,758,817 | 329,367 | 0.659 | 220,832 |
+| Random Forest | 122,840 | 109,378,959,878 | 330,725 | 0.656 | 251,267 |
+| Gradient Boosting | 118,666 | 106,705,498,104 | 326,658 | 0.665 | 225,679 |
 
 **Selected model: Linear Regression.**
 
 How to read this honestly:
-- Linear Regression and Gradient Boosting are almost tied in cross-validation (220,319 vs 220,832); Linear Regression is slightly ahead and also better on the test set.
-- RMSE is much larger than MAE because a few expensive cars are predicted badly and RMSE punishes big misses. The typical error is closer to the MAE.
+
+- Linear Regression has the lowest cross-validated RMSE (220,319), with Gradient Boosting close behind (225,679). Linear Regression is also better on the test set.
+- RMSE is much larger than MAE because a few expensive cars are predicted badly and RMSE punishes big misses. The typical error is closer to the MAE (about Rs 1.1 lakh).
 - The tree models were lightly tuned only. More tuning or extra features (such as engine capacity, which this dataset lacks) could change the ranking.
-- Results depend on the random split; a different split gives slightly different numbers.
+- Results depend on the random split and library versions; the tree-model numbers can differ slightly between machines.
 
 ## Screenshots
 
-Screenshots are not included yet. After running the app, add your own to the `screenshots/` folder and uncomment these lines:
+### Home
+![Home page](screenshots/home.png)
 
-<!--
-![Home](screenshots/home.png)
-![Prediction](screenshots/predict.png)
-![Model performance](screenshots/performance.png)
--->
+### Predict Price
+![Predict Price page](screenshots/predict.png)
+
+### Model Performance
+![Model Performance page](screenshots/performance.png)
+
+![Model comparison charts](screenshots/model_comparison.png)
+
+![Actual vs predicted prices](screenshots/actual_vs_predicted.png)
+
+### Data Visualization
+![Data Visualization page](screenshots/visualization.png)
 
 ## Future Improvements
 
