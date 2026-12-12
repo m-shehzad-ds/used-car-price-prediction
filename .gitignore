@@ -222,3 +222,5 @@ __marimo__/
 # Dataset files (not committed, see data/README.md)
 data/*.csv
 data/*.xlsx
+# Trained models (created by train.py)
+models/*.joblib
